@@ -1,0 +1,2536 @@
+<!DOCTYPE html>
+<html lang="az">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Sürət Ustası: Magistral Yarışı</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:ital,wght@0,500;0,700;1,700&family=Inter:wght@400;600;800&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary: #ff5500;
+            --primary-glow: rgba(255, 85, 0, 0.55);
+            --accent: #00e5ff;
+            --accent-glow: rgba(0, 229, 255, 0.5);
+            --gold: #ffd700;
+            --dark-bg: #0d111a;
+            --panel-bg: rgba(16, 22, 36, 0.92);
+            --border-light: rgba(255, 255, 255, 0.14);
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            user-select: none;
+            -webkit-user-select: none;
+            -webkit-touch-callout: none;
+        }
+
+        body, html {
+            width: 100%;
+            height: 100%;
+            overflow: hidden;
+            background-color: var(--dark-bg);
+            font-family: 'Inter', sans-serif;
+            color: #ffffff;
+        }
+
+        #game-container {
+            position: relative;
+            width: 100vw;
+            height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            overflow: hidden;
+        }
+
+        canvas {
+            display: block;
+            width: 100%;
+            height: 100%;
+        }
+
+        /* UI Overlays */
+        .overlay {
+            position: absolute;
+            inset: 0;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            background: radial-gradient(circle at center, rgba(13, 17, 26, 0.72) 0%, rgba(7, 10, 16, 0.94) 100%);
+            backdrop-filter: blur(8px);
+            z-index: 20;
+            padding: 16px;
+            transition: opacity 0.25s ease, visibility 0.25s ease;
+        }
+
+        .hidden {
+            opacity: 0 !important;
+            visibility: hidden !important;
+            pointer-events: none !important;
+        }
+
+        .menu-card {
+            width: 100%;
+            max-width: 560px;
+            background: var(--panel-bg);
+            border: 1px solid var(--border-light);
+            border-radius: 22px;
+            padding: 22px;
+            box-shadow: 0 24px 60px rgba(0, 0, 0, 0.65), inset 0 1px 0 rgba(255, 255, 255, 0.1);
+            max-height: 94vh;
+            overflow-y: auto;
+        }
+
+        .game-title {
+            font-family: 'Chakra Petch', sans-serif;
+            font-style: italic;
+            font-weight: 700;
+            font-size: clamp(1.8rem, 5vw, 2.7rem);
+            text-align: center;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            background: linear-gradient(135deg, #ffffff 15%, #ff9900 60%, #ff3300 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            text-shadow: 0 6px 24px rgba(255, 85, 0, 0.35);
+            margin-bottom: 4px;
+        }
+
+        .subtitle {
+            text-align: center;
+            font-size: 0.85rem;
+            color: #94a3b8;
+            margin-bottom: 16px;
+        }
+
+        .top-stats-bar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 10px;
+            background: rgba(0, 0, 0, 0.35);
+            border: 1px solid var(--border-light);
+            border-radius: 14px;
+            padding: 10px 14px;
+            margin-bottom: 16px;
+        }
+
+        .stat-pill {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            font-family: 'Chakra Petch', sans-serif;
+            font-weight: 700;
+            font-size: 1rem;
+        }
+
+        .coin-icon {
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            background: radial-gradient(circle at 30% 30%, #fff3a1, #ffd700 55%, #d97706 100%);
+            border: 2px solid #fef08a;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            color: #78350f;
+            font-size: 11px;
+            font-weight: 900;
+            box-shadow: 0 0 10px rgba(255, 215, 0, 0.5);
+        }
+
+        /* Car Showcase & Selector */
+        .section-label {
+            font-size: 0.78rem;
+            text-transform: uppercase;
+            letter-spacing: 1.2px;
+            color: #94a3b8;
+            font-weight: 700;
+            margin-bottom: 8px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .car-selector-box {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            background: linear-gradient(180deg, rgba(30, 41, 59, 0.65) 0%, rgba(15, 23, 42, 0.85) 100%);
+            border: 1px solid var(--border-light);
+            border-radius: 18px;
+            padding: 14px 12px;
+            margin-bottom: 14px;
+            position: relative;
+        }
+
+        .nav-arrow {
+            width: 44px;
+            height: 44px;
+            border-radius: 14px;
+            border: 1px solid rgba(255, 255, 255, 0.18);
+            background: rgba(255, 255, 255, 0.08);
+            color: #fff;
+            font-size: 1.3rem;
+            font-weight: 800;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.15s ease;
+        }
+
+        .nav-arrow:hover {
+            background: rgba(255, 255, 255, 0.18);
+            transform: scale(1.06);
+        }
+
+        .nav-arrow:active {
+            transform: scale(0.95);
+        }
+
+        .car-preview-center {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 0 10px;
+        }
+
+        #car-preview-canvas {
+            width: 150px;
+            height: 92px;
+            margin-bottom: 6px;
+        }
+
+        .car-name-title {
+            font-family: 'Chakra Petch', sans-serif;
+            font-size: 1.25rem;
+            font-weight: 700;
+            color: #fff;
+        }
+
+        .car-tag {
+            font-size: 0.72rem;
+            padding: 2px 8px;
+            border-radius: 999px;
+            background: rgba(0, 229, 255, 0.15);
+            color: var(--accent);
+            border: 1px solid rgba(0, 229, 255, 0.3);
+            margin-top: 3px;
+        }
+
+        /* Stats Bars */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 8px;
+            margin-bottom: 14px;
+            background: rgba(0, 0, 0, 0.25);
+            padding: 12px;
+            border-radius: 14px;
+            border: 1px solid rgba(255, 255, 255, 0.06);
+        }
+
+        .stat-row {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-size: 0.82rem;
+        }
+
+        .stat-row span:first-child {
+            width: 82px;
+            color: #cbd5e1;
+            font-weight: 600;
+        }
+
+        .bar-track {
+            flex: 1;
+            height: 8px;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 999px;
+            overflow: hidden;
+        }
+
+        .bar-fill {
+            height: 100%;
+            border-radius: 999px;
+            transition: width 0.3s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+
+        /* Track / Weather Selector */
+        .track-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 8px;
+            margin-bottom: 18px;
+        }
+
+        .track-btn {
+            padding: 10px 6px;
+            border-radius: 14px;
+            border: 1px solid var(--border-light);
+            background: rgba(255, 255, 255, 0.05);
+            color: #cbd5e1;
+            cursor: pointer;
+            text-align: center;
+            transition: all 0.18s ease;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 4px;
+        }
+
+        .track-btn .t-icon {
+            font-size: 1.25rem;
+        }
+
+        .track-btn .t-name {
+            font-size: 0.75rem;
+            font-weight: 700;
+        }
+
+        .track-btn.active {
+            border-color: var(--accent);
+            background: rgba(0, 229, 255, 0.16);
+            color: #ffffff;
+            box-shadow: 0 0 16px rgba(0, 229, 255, 0.25);
+        }
+
+        /* Arcade Buttons */
+        .btn-arcade {
+            width: 100%;
+            padding: 15px 20px;
+            border: none;
+            border-radius: 16px;
+            font-family: 'Chakra Petch', sans-serif;
+            font-size: 1.2rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            cursor: pointer;
+            transition: transform 0.12s ease, box-shadow 0.2s ease, filter 0.2s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+        }
+
+        .btn-play {
+            background: linear-gradient(180deg, #ff7b00 0%, #ff4500 100%);
+            color: #fff;
+            box-shadow: 0 6px 0 #b32d00, 0 12px 24px var(--primary-glow);
+            text-shadow: 0 2px 4px rgba(0, 0, 0, 0.35);
+        }
+
+        .btn-play:hover {
+            filter: brightness(1.08);
+            transform: translateY(-2px);
+        }
+
+        .btn-play:active {
+            transform: translateY(4px);
+            box-shadow: 0 2px 0 #b32d00, 0 6px 12px var(--primary-glow);
+        }
+
+        .btn-buy {
+            background: linear-gradient(180deg, #fde047 0%, #eab308 100%);
+            color: #422006;
+            box-shadow: 0 6px 0 #a16207, 0 12px 24px rgba(234, 179, 8, 0.4);
+        }
+
+        .btn-buy:active {
+            transform: translateY(4px);
+            box-shadow: 0 2px 0 #a16207;
+        }
+
+        .btn-secondary {
+            background: linear-gradient(180deg, #334155 0%, #1e293b 100%);
+            color: #f8fafc;
+            border: 1px solid rgba(255, 255, 255, 0.16);
+            box-shadow: 0 5px 0 #0f172a;
+        }
+
+        .btn-secondary:active {
+            transform: translateY(3px);
+            box-shadow: 0 2px 0 #0f172a;
+        }
+
+        .toast-msg {
+            text-align: center;
+            font-size: 0.82rem;
+            color: #f87171;
+            min-height: 20px;
+            margin-top: 8px;
+            font-weight: 600;
+        }
+
+        /* In-Game HUD */
+        #hud {
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            padding: 12px 16px;
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            pointer-events: none;
+            z-index: 10;
+        }
+
+        .hud-group {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .hud-box {
+            background: rgba(13, 18, 30, 0.78);
+            backdrop-filter: blur(6px);
+            border: 1px solid rgba(255, 255, 255, 0.14);
+            border-radius: 14px;
+            padding: 8px 14px;
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.4);
+        }
+
+        .hud-label {
+            font-size: 0.68rem;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            color: #94a3b8;
+            font-weight: 700;
+        }
+
+        .hud-value {
+            font-family: 'Chakra Petch', sans-serif;
+            font-size: 1.35rem;
+            font-weight: 700;
+            color: #ffffff;
+            line-height: 1.1;
+        }
+
+        .hud-controls-top {
+            display: flex;
+            gap: 8px;
+            pointer-events: auto;
+        }
+
+        .icon-btn {
+            width: 44px;
+            height: 44px;
+            border-radius: 14px;
+            background: rgba(13, 18, 30, 0.82);
+            border: 1px solid rgba(255, 255, 255, 0.18);
+            color: #fff;
+            font-size: 1.15rem;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 6px 14px rgba(0, 0, 0, 0.4);
+            transition: transform 0.1s ease, background 0.15s ease;
+        }
+
+        .icon-btn:active {
+            transform: scale(0.92);
+        }
+
+        /* Nitro & Speedometer Gauge */
+        .nitro-wrapper {
+            width: 145px;
+        }
+
+        .nitro-track {
+            width: 100%;
+            height: 10px;
+            background: rgba(255, 255, 255, 0.12);
+            border-radius: 999px;
+            overflow: hidden;
+            margin-top: 4px;
+            border: 1px solid rgba(0, 229, 255, 0.3);
+        }
+
+        #nitro-fill {
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, #0284c7, #00e5ff, #a5f3fc);
+            box-shadow: 0 0 12px var(--accent);
+            transition: width 0.08s linear;
+        }
+
+        .powerup-badges {
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+            margin-top: 4px;
+        }
+
+        .pu-badge {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            font-size: 0.78rem;
+            font-weight: 700;
+            padding: 5px 10px;
+            border-radius: 10px;
+            background: rgba(15, 23, 42, 0.85);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+
+        /* Touch / On-Screen Controls */
+        #touch-controls {
+            position: absolute;
+            bottom: 18px;
+            left: 16px;
+            right: 16px;
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-end;
+            z-index: 12;
+            pointer-events: none;
+        }
+
+        .touch-cluster {
+            display: flex;
+            gap: 12px;
+            pointer-events: auto;
+        }
+
+        .touch-pad {
+            width: 64px;
+            height: 64px;
+            border-radius: 20px;
+            background: rgba(15, 23, 42, 0.62);
+            border: 2px solid rgba(255, 255, 255, 0.22);
+            backdrop-filter: blur(4px);
+            color: #fff;
+            font-size: 1.5rem;
+            font-weight: 800;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.45);
+            transition: transform 0.08s ease, background 0.1s ease;
+        }
+
+        .touch-pad.pressed, .touch-pad:active {
+            transform: scale(0.92);
+            background: rgba(255, 255, 255, 0.25);
+            border-color: #fff;
+        }
+
+        .touch-nitro {
+            background: linear-gradient(180deg, rgba(0, 229, 255, 0.35), rgba(2, 132, 199, 0.55));
+            border-color: var(--accent);
+            color: #e0f2fe;
+            font-family: 'Chakra Petch', sans-serif;
+            font-size: 0.9rem;
+            letter-spacing: 0.5px;
+        }
+
+        .touch-nitro.pressed {
+            background: rgba(0, 229, 255, 0.7);
+            box-shadow: 0 0 22px var(--accent-glow);
+        }
+
+        /* Game Over Summary */
+        .summary-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 10px;
+            margin: 16px 0;
+        }
+
+        .summary-item {
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 14px;
+            padding: 12px;
+            text-align: center;
+        }
+
+        .summary-item .s-lbl {
+            font-size: 0.75rem;
+            color: #94a3b8;
+            margin-bottom: 4px;
+        }
+
+        .summary-item .s-val {
+            font-family: 'Chakra Petch', sans-serif;
+            font-size: 1.35rem;
+            font-weight: 700;
+            color: #fff;
+        }
+
+        .btn-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+        }
+
+        .controls-hint {
+            text-align: center;
+            font-size: 0.75rem;
+            color: #64748b;
+            margin-top: 12px;
+        }
+
+        @media (min-width: 900px) {
+            .touch-pad {
+                width: 58px;
+                height: 58px;
+                opacity: 0.72;
+            }
+            .touch-pad:hover {
+                opacity: 1;
+            }
+        }
+    </style>
+</head>
+<body>
+<div id="game-container">
+    <!-- Main Game Canvas -->
+    <canvas id="gameCanvas"></canvas>
+
+    <!-- In-Game HUD -->
+    <div id="hud" class="hidden">
+        <div class="hud-group">
+            <div class="hud-box">
+                <div class="hud-label">Xal / Rekord: <span id="hud-best" style="color:#ffd700;">0</span></div>
+                <div class="hud-value" id="hud-score">0</div>
+            </div>
+            <div style="display:flex; gap:8px;">
+                <div class="hud-box" style="padding:6px 12px;">
+                    <div class="hud-label">Sürət</div>
+                    <div class="hud-value" style="font-size:1.1rem; color:#38bdf8;"><span id="hud-speed">0</span> <span style="font-size:0.75rem;">km/s</span></div>
+                </div>
+                <div class="hud-box" style="padding:6px 12px;">
+                    <div class="hud-label">Sikkə</div>
+                    <div class="hud-value" style="font-size:1.1rem; color:#ffd700; display:flex; align-items:center; gap:5px;">
+                        <span class="coin-icon">₼</span><span id="hud-coins">0</span>
+                    </div>
+                </div>
+            </div>
+            <div class="powerup-badges" id="powerup-badges"></div>
+        </div>
+
+        <div class="hud-group" style="align-items:flex-end;">
+            <div class="hud-controls-top">
+                <button class="icon-btn" id="btn-sound" title="Səs">🔊</button>
+                <button class="icon-btn" id="btn-pause" title="Fasilə">⏸️</button>
+            </div>
+            <div class="hud-box nitro-wrapper">
+                <div style="display:flex; justify-content:space-between; align-items:center;">
+                    <span class="hud-label" style="color:#00e5ff;">NİTRO</span>
+                    <span id="nitro-pct" style="font-family:'Chakra Petch',sans-serif; font-size:0.78rem; font-weight:700; color:#e0f2fe;">100%</span>
+                </div>
+                <div class="nitro-track">
+                    <div id="nitro-fill"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- On-Screen Touch / Click Controls -->
+    <div id="touch-controls" class="hidden">
+        <div class="touch-cluster">
+            <button class="touch-pad" id="tc-left" aria-label="Sola">◀</button>
+            <button class="touch-pad" id="tc-right" aria-label="Sağa">▶</button>
+        </div>
+        <div class="touch-cluster">
+            <button class="touch-pad" id="tc-brake" aria-label="Əyləc">▼</button>
+            <button class="touch-pad" id="tc-gas" aria-label="Qaz">▲</button>
+            <button class="touch-pad touch-nitro" id="tc-nitro" aria-label="Nitro">NİTRO</button>
+        </div>
+    </div>
+
+    <!-- Main Menu & Garage Overlay -->
+    <div id="menu-overlay" class="overlay">
+        <div class="menu-card">
+            <h1 class="game-title">Sürət Ustası</h1>
+            <p class="subtitle">Magistralda trafikdən yayın, kombo yığ və rekord qır!</p>
+
+            <div class="top-stats-bar">
+                <div class="stat-pill">
+                    <span>🏆 Rekord:</span>
+                    <span id="menu-highscore" style="color:#38bdf8;">0</span>
+                </div>
+                <div class="stat-pill">
+                    <span class="coin-icon">₼</span>
+                    <span id="menu-coins" style="color:#ffd700;">0</span>
+                </div>
+                <button class="icon-btn" id="menu-sound-btn" style="width:36px; height:36px; font-size:1rem;">🔊</button>
+            </div>
+
+            <div class="section-label">
+                <span>Qaraj — Maşın Seçimi</span>
+                <span id="car-count-label" style="color:#00e5ff;">1 / 4</span>
+            </div>
+
+            <div class="car-selector-box">
+                <button class="nav-arrow" id="prev-car" aria-label="Əvvəlki maşın">‹</button>
+                <div class="car-preview-center">
+                    <canvas id="car-preview-canvas" width="150" height="92"></canvas>
+                    <div class="car-name-title" id="car-name">Sport Kupe</div>
+                    <div class="car-tag" id="car-tag">Başlanğıc Avtomobili</div>
+                </div>
+                <button class="nav-arrow" id="next-car" aria-label="Növbəti maşın">›</button>
+            </div>
+
+            <div class="stats-grid">
+                <div class="stat-row">
+                    <span>Maks. Sürət</span>
+                    <div class="bar-track"><div class="bar-fill" id="stat-speed" style="width:65%; background:#ff5500;"></div></div>
+                </div>
+                <div class="stat-row">
+                    <span>İdarəetmə</span>
+                    <div class="bar-track"><div class="bar-fill" id="stat-handling" style="width:75%; background:#00e5ff;"></div></div>
+                </div>
+                <div class="stat-row">
+                    <span>Nitro Gücü</span>
+                    <div class="bar-track"><div class="bar-fill" id="stat-nitro" style="width:60%; background:#a855f7;"></div></div>
+                </div>
+            </div>
+
+            <div class="section-label"><span>Yol və Hava Rejimi</span></div>
+            <div class="track-grid">
+                <button class="track-btn active" data-track="sunny">
+                    <span class="t-icon">☀️</span>
+                    <span class="t-name">Günəşli Magistral</span>
+                </button>
+                <button class="track-btn" data-track="night">
+                    <span class="t-icon">🌙</span>
+                    <span class="t-name">Gecə Şəhəri</span>
+                </button>
+                <button class="track-btn" data-track="rain">
+                    <span class="t-icon">🌧️</span>
+                    <span class="t-name">Yağışlı Yol</span>
+                </button>
+            </div>
+
+            <button class="btn-arcade btn-play" id="main-action-btn">🏁 YARIŞA BAŞLA</button>
+            <div class="toast-msg" id="menu-toast"></div>
+            <div class="controls-hint">Klaviatura: ⬅️ ➡️ ⬆️ ⬇️ və ya WASD | Nitro: SPACE / SHIFT</div>
+        </div>
+    </div>
+
+    <!-- Pause Overlay -->
+    <div id="pause-overlay" class="overlay hidden">
+        <div class="menu-card" style="max-width:380px; text-align:center;">
+            <h2 class="game-title" style="font-size:2rem; margin-bottom:12px;">Fasilə</h2>
+            <p class="subtitle">Oyun dayandırılıb</p>
+            <div style="display:flex; flex-direction:column; gap:12px; margin-top:16px;">
+                <button class="btn-arcade btn-play" id="btn-resume">▶ DAVAM ET</button>
+                <button class="btn-arcade btn-secondary" id="btn-pause-garage">🏠 QARAJA QAYIT</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Game Over Overlay -->
+    <div id="gameover-overlay" class="overlay hidden">
+        <div class="menu-card" style="max-width:440px;">
+            <h2 class="game-title" style="font-size:2.1rem; background: linear-gradient(135deg, #ff4d4d, #f97316); -webkit-background-clip: text;">Qəza Baş Verdi!</h2>
+            <p class="subtitle" id="new-record-banner" style="color:#ffd700; font-weight:700; display:none;">🎉 YENİ REKORD QAZANDINIZ!</p>
+
+            <div class="summary-grid">
+                <div class="summary-item">
+                    <div class="s-lbl">Yekun Xal</div>
+                    <div class="s-val" id="go-score" style="color:#38bdf8;">0</div>
+                </div>
+                <div class="summary-item">
+                    <div class="s-lbl">Rekord Xal</div>
+                    <div class="s-val" id="go-best" style="color:#ffd700;">0</div>
+                </div>
+                <div class="summary-item">
+                    <div class="s-lbl">Qət Edilən Yol</div>
+                    <div class="s-val" id="go-distance">0.0 km</div>
+                </div>
+                <div class="summary-item">
+                    <div class="s-lbl">Yaxın Keçid</div>
+                    <div class="s-val" id="go-nearmiss" style="color:#4ade80;">0</div>
+                </div>
+                <div class="summary-item" style="grid-column: span 2;">
+                    <div class="s-lbl">Toplanan Sikkə</div>
+                    <div class="s-val" style="color:#ffd700; display:flex; align-items:center; justify-content:center; gap:6px;">
+                        <span class="coin-icon">₼</span> +<span id="go-coins">0</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="btn-row">
+                <button class="btn-arcade btn-play" id="btn-restart">🔄 YENİDƏN OYNA</button>
+                <button class="btn-arcade btn-secondary" id="btn-garage">🚗 QARAJ</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+/**
+ * SÜRƏT USTASI: MAGİSTRAL YARIŞI
+ * Web Audio API sintezatoru + 60fps HTML5 Canvas 2D arcade mühərriki
+ */
+
+// ==================== SƏS SİNTEZATORU (WEB AUDIO API) ====================
+class SoundEngine {
+    constructor() {
+        this.ctx = null;
+        this.muted = false;
+        this.engineOsc = null;
+        this.engineGain = null;
+        this.nitroNode = null;
+        this.nitroGain = null;
+        this.isRunning = false;
+    }
+
+    init() {
+        if (!this.ctx) {
+            const AudioCtx = window.AudioContext || window.webkitAudioContext;
+            this.ctx = new AudioCtx();
+        }
+        if (this.ctx.state === 'suspended') {
+            this.ctx.resume();
+        }
+    }
+
+    toggleMute() {
+        this.muted = !this.muted;
+        if (this.muted) {
+            this.stopEngine();
+        } else if (this.isRunning) {
+            this.startEngine();
+        }
+        return this.muted;
+    }
+
+    startEngine() {
+        this.isRunning = true;
+        if (this.muted) return;
+        this.init();
+        if (this.engineOsc) return;
+
+        // Mühərrik səsi (yumşaq mişarvari + aşağı tezlik filtri)
+        const osc = this.ctx.createOscillator();
+        const filter = this.ctx.createBiquadFilter();
+        const gain = this.ctx.createGain();
+
+        osc.type = 'sawtooth';
+        osc.frequency.value = 55;
+
+        filter.type = 'lowpass';
+        filter.frequency.value = 180;
+
+        gain.gain.value = 0.045;
+
+        osc.connect(filter);
+        filter.connect(gain);
+        gain.connect(this.ctx.destination);
+        osc.start();
+
+        this.engineOsc = osc;
+        this.engineFilter = filter;
+        this.engineGain = gain;
+    }
+
+    updateEngine(speedRatio, isNitro) {
+        if (!this.engineOsc || this.muted) return;
+        const now = this.ctx.currentTime;
+        const baseFreq = 48 + speedRatio * 95 + (isNitro ? 38 : 0);
+        this.engineOsc.frequency.setTargetAtTime(baseFreq, now, 0.06);
+        this.engineFilter.frequency.setTargetAtTime(160 + speedRatio * 340 + (isNitro ? 250 : 0), now, 0.06);
+        this.engineGain.gain.setTargetAtTime(isNitro ? 0.07 : 0.04, now, 0.06);
+    }
+
+    stopEngine() {
+        if (this.engineOsc) {
+            try { this.engineOsc.stop(); this.engineOsc.disconnect(); } catch (e) {}
+            this.engineOsc = null;
+            this.engineGain = null;
+        }
+    }
+
+    playCoin() {
+        if (this.muted) return;
+        this.init();
+        const now = this.ctx.currentTime;
+        const osc = this.ctx.createOscillator();
+        const gain = this.ctx.createGain();
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(987.77, now); // B5
+        osc.frequency.setValueAtTime(1318.51, now + 0.065); // E6
+
+        gain.gain.setValueAtTime(0.14, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.25);
+
+        osc.connect(gain);
+        gain.connect(this.ctx.destination);
+        osc.start(now);
+        osc.stop(now + 0.26);
+    }
+
+    playPowerup() {
+        if (this.muted) return;
+        this.init();
+        const now = this.ctx.currentTime;
+        const freqs = [523.25, 659.25, 783.99, 1046.5];
+        freqs.forEach((f, idx) => {
+            const osc = this.ctx.createOscillator();
+            const gain = this.ctx.createGain();
+            osc.type = 'triangle';
+            osc.frequency.setValueAtTime(f, now + idx * 0.045);
+            gain.gain.setValueAtTime(0.12, now + idx * 0.045);
+            gain.gain.exponentialRampToValueAtTime(0.001, now + idx * 0.045 + 0.22);
+            osc.connect(gain);
+            gain.connect(this.ctx.destination);
+            osc.start(now + idx * 0.045);
+            osc.stop(now + idx * 0.045 + 0.24);
+        });
+    }
+
+    playNearMiss(combo = 1) {
+        if (this.muted) return;
+        this.init();
+        const now = this.ctx.currentTime;
+        // Sürətli hava vıyıltısı + kombo zəngi
+        const osc = this.ctx.createOscillator();
+        const gain = this.ctx.createGain();
+        osc.type = 'sine';
+        const pitch = Math.min(900, 320 + combo * 65);
+        osc.frequency.setValueAtTime(pitch * 0.7, now);
+        osc.frequency.exponentialRampToValueAtTime(pitch * 1.4, now + 0.14);
+
+        gain.gain.setValueAtTime(0.11, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.18);
+
+        osc.connect(gain);
+        gain.connect(this.ctx.destination);
+        osc.start(now);
+        osc.stop(now + 0.19);
+    }
+
+    playNitroBurst() {
+        if (this.muted) return;
+        this.init();
+        const now = this.ctx.currentTime;
+        const bufferSize = this.ctx.sampleRate * 0.28;
+        const buffer = this.ctx.createBuffer(1, bufferSize, this.ctx.sampleRate);
+        const data = buffer.getChannelData(0);
+        for (let i = 0; i < bufferSize; i++) {
+            data[i] = (Math.random() * 2 - 1) * (1 - i / bufferSize);
+        }
+        const noise = this.ctx.createBufferSource();
+        noise.buffer = buffer;
+
+        const filter = this.ctx.createBiquadFilter();
+        filter.type = 'bandpass';
+        filter.frequency.setValueAtTime(600, now);
+        filter.frequency.exponentialRampToValueAtTime(1800, now + 0.25);
+
+        const gain = this.ctx.createGain();
+        gain.gain.setValueAtTime(0.14, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.27);
+
+        noise.connect(filter);
+        filter.connect(gain);
+        gain.connect(this.ctx.destination);
+        noise.start(now);
+    }
+
+    playShieldBreak() {
+        if (this.muted) return;
+        this.init();
+        const now = this.ctx.currentTime;
+        const osc = this.ctx.createOscillator();
+        const gain = this.ctx.createGain();
+        osc.type = 'sawtooth';
+        osc.frequency.setValueAtTime(420, now);
+        osc.frequency.exponentialRampToValueAtTime(95, now + 0.35);
+        gain.gain.setValueAtTime(0.18, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.36);
+        osc.connect(gain);
+        gain.connect(this.ctx.destination);
+        osc.start(now);
+        osc.stop(now + 0.37);
+    }
+
+    playCrash() {
+        if (this.muted) return;
+        this.init();
+        const now = this.ctx.currentTime;
+
+        // Ağ səs-küy partlayışı
+        const bufferSize = this.ctx.sampleRate * 0.65;
+        const buffer = this.ctx.createBuffer(1, bufferSize, this.ctx.sampleRate);
+        const data = buffer.getChannelData(0);
+        for (let i = 0; i < bufferSize; i++) {
+            data[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / bufferSize, 1.4);
+        }
+        const noise = this.ctx.createBufferSource();
+        noise.buffer = buffer;
+
+        const filter = this.ctx.createBiquadFilter();
+        filter.type = 'lowpass';
+        filter.frequency.setValueAtTime(950, now);
+        filter.frequency.exponentialRampToValueAtTime(110, now + 0.6);
+
+        const gain = this.ctx.createGain();
+        gain.gain.setValueAtTime(0.32, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.64);
+
+        noise.connect(filter);
+        filter.connect(gain);
+        gain.connect(this.ctx.destination);
+        noise.start(now);
+
+        // Aşağı bas zərbəsi
+        const sub = this.ctx.createOscillator();
+        const subGain = this.ctx.createGain();
+        sub.type = 'triangle';
+        sub.frequency.setValueAtTime(130, now);
+        sub.frequency.exponentialRampToValueAtTime(32, now + 0.45);
+        subGain.gain.setValueAtTime(0.3, now);
+        subGain.gain.exponentialRampToValueAtTime(0.001, now + 0.46);
+        sub.connect(subGain);
+        subGain.connect(this.ctx.destination);
+        sub.start(now);
+        sub.stop(now + 0.47);
+    }
+}
+
+const sound = new SoundEngine();
+
+// ==================== OYUN KONFİQURASİYASI VƏ MAŞINLAR ====================
+const CARS = [
+    {
+        id: 'coupe',
+        name: 'Sport Kupe GT',
+        tag: 'Başlanğıc Avtomobili',
+        price: 0,
+        color: '#ff4500',
+        accent: '#ffd166',
+        stripe: '#ffffff',
+        maxSpeed: 240,       // km/saat
+        handling: 0.85,
+        nitroPower: 1.32,
+        nitroDrain: 24,
+        style: 'coupe'
+    },
+    {
+        id: 'muscle',
+        name: 'Drift Muscle V8',
+        tag: 'Ağır və Güclü',
+        price: 150,
+        color: '#8b5cf6',
+        accent: '#f472b6',
+        stripe: '#1e1b4b',
+        maxSpeed: 265,
+        handling: 0.78,
+        nitroPower: 1.38,
+        nitroDrain: 22,
+        style: 'muscle'
+    },
+    {
+        id: 'police',
+        name: 'Polis İnterseptor',
+        tag: 'Xüsusi Təyinatlı',
+        price: 350,
+        color: '#0f172a',
+        accent: '#38bdf8',
+        stripe: '#ffffff',
+        maxSpeed: 290,
+        handling: 0.94,
+        nitroPower: 1.42,
+        nitroDrain: 20,
+        style: 'police'
+    },
+    {
+        id: 'supercar',
+        name: 'Hyperion Apex',
+        tag: 'Əfsanəvi Hiperkar',
+        price: 700,
+        color: '#00d2ff',
+        accent: '#ff007f',
+        stripe: '#0f172a',
+        maxSpeed: 330,
+        handling: 1.05,
+        nitroPower: 1.50,
+        nitroDrain: 17,
+        style: 'supercar'
+    }
+];
+
+const TRACKS = {
+    sunny: {
+        name: 'Günəşli Magistral',
+        grass: '#2d6a4f',
+        grassAlt: '#245841',
+        shoulder: '#d97706',
+        asphalt: '#334155',
+        asphaltEdge: '#475569',
+        laneLine: 'rgba(255, 255, 255, 0.78)',
+        ambientOverlay: null,
+        headlights: false
+    },
+    night: {
+        name: 'Gecə Şəhəri',
+        grass: '#090d16',
+        grassAlt: '#0d1322',
+        shoulder: '#00e5ff',
+        asphalt: '#141b2d',
+        asphaltEdge: '#1e293b',
+        laneLine: 'rgba(0, 229, 255, 0.65)',
+        ambientOverlay: 'rgba(6, 10, 24, 0.32)',
+        headlights: true
+    },
+    rain: {
+        name: 'Yağışlı Yol',
+        grass: '#1e293b',
+        grassAlt: '#172030',
+        shoulder: '#94a3b8',
+        asphalt: '#1e2634',
+        asphaltEdge: '#334155',
+        laneLine: 'rgba(203, 213, 225, 0.6)',
+        ambientOverlay: 'rgba(15, 23, 42, 0.25)',
+        headlights: true
+    }
+};
+
+// LocalStorage yaddaşı
+const STORAGE_KEY = 'suret_ustasi_save_v1';
+let saveData = {
+    highScore: 0,
+    coins: 100, // Oyunçuya başlanğıc üçün 100 sikkə hədiyyə
+    unlockedCars: ['coupe'],
+    selectedCar: 'coupe',
+    selectedTrack: 'sunny'
+};
+
+try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if (raw) {
+        const parsed = JSON.parse(raw);
+        saveData = { ...saveData, ...parsed };
+    }
+} catch (e) {}
+
+function persistSave() {
+    try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(saveData));
+    } catch (e) {}
+}
+
+// ==================== DOM ELEMENTLƏRİ ====================
+const canvas = document.getElementById('gameCanvas');
+const ctx = canvas.getContext('2d');
+const previewCanvas = document.getElementById('car-preview-canvas');
+const previewCtx = previewCanvas.getContext('2d');
+
+const menuOverlay = document.getElementById('menu-overlay');
+const pauseOverlay = document.getElementById('pause-overlay');
+const gameoverOverlay = document.getElementById('gameover-overlay');
+const hud = document.getElementById('hud');
+const touchControls = document.getElementById('touch-controls');
+
+// ==================== OYUN VƏZİYYƏTİ ====================
+let W = 0, H = 0;
+let roadX = 0, roadW = 0, laneW = 0;
+const LANE_COUNT = 4;
+
+let gameState = 'MENU'; // MENU, PLAYING, PAUSED, GAMEOVER
+let currentCarIndex = Math.max(0, CARS.findIndex(c => c.id === saveData.selectedCar));
+let currentTrack = saveData.selectedTrack || 'sunny';
+
+// İdarəetmə düymələri
+const input = {
+    left: false,
+    right: false,
+    up: false,
+    down: false,
+    nitro: false
+};
+
+// Oyunçu maşını
+const player = {
+    x: 0,
+    y: 0,
+    w: 44,
+    h: 82,
+    vx: 0,
+    speed: 0,         // cari sürət (piksel/san)
+    displayKmh: 0,
+    nitro: 100,
+    isNitro: false,
+    tilt: 0,
+    shieldTimer: 0,
+    magnetTimer: 0,
+    invulnTimer: 0
+};
+
+// Obyekt siyahıları
+let traffic = [];
+let collectibles = [];
+let particles = [];
+let skidMarks = [];
+let floatingTexts = [];
+let scenery = [];
+let rainDrops = [];
+
+// Statistikalar
+let score = 0;
+let distanceMeters = 0;
+let runCoins = 0;
+let nearMissCount = 0;
+let comboCount = 0;
+let comboTimer = 0;
+let roadScroll = 0;
+let shakeTime = 0;
+let shakeIntensity = 0;
+let spawnTimer = 0;
+let itemSpawnTimer = 0;
+let lastFrameTime = 0;
+let nitroSoundCooldown = 0;
+
+// ==================== ÖLÇÜLƏNDİRMƏ (RESPONSIVE CANVAS) ====================
+function resizeCanvas() {
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    W = window.innerWidth;
+    H = window.innerHeight;
+    canvas.width = W * dpr;
+    canvas.height = H * dpr;
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+    // Yol genişliyi mobil və masaüstü üçün adaptiv
+    roadW = Math.min(W * 0.84, 460);
+    if (W < 420) roadW = W * 0.90;
+    roadX = (W - roadW) / 2;
+    laneW = roadW / LANE_COUNT;
+
+    // Maşın ölçüsü zolağa uyğun
+    player.w = Math.max(36, Math.min(48, laneW * 0.56));
+    player.h = player.w * 1.85;
+    if (gameState === 'MENU') {
+        player.x = W / 2;
+        player.y = H * 0.76;
+    } else {
+        player.x = Math.max(roadX + player.w * 0.6, Math.min(roadX + roadW - player.w * 0.6, player.x));
+        player.y = H * 0.76;
+    }
+
+    initScenery();
+    initRain();
+}
+
+window.addEventListener('resize', resizeCanvas);
+
+function initScenery() {
+    scenery = [];
+    const step = 110;
+    for (let y = -100; y < H + 150; y += step) {
+        scenery.push({
+            y,
+            leftType: Math.random() > 0.35 ? 'tree' : 'lamp',
+            rightType: Math.random() > 0.35 ? 'tree' : 'lamp',
+            scale: 0.85 + Math.random() * 0.35
+        });
+    }
+}
+
+function initRain() {
+    rainDrops = [];
+    const count = Math.floor((W * H) / 9000);
+    for (let i = 0; i < count; i++) {
+        rainDrops.push({
+            x: Math.random() * W,
+            y: Math.random() * H,
+            len: 14 + Math.random() * 14,
+            speed: 650 + Math.random() * 350
+        });
+    }
+}
+
+// ==================== MAŞIN ÇƏKİLİŞİ (DETALLI VEKTOR QRAFİKASI) ====================
+function drawCarSprite(c, x, y, w, h, options = {}) {
+    const {
+        color = '#ff4500',
+        accent = '#ffd166',
+        stripe = '#ffffff',
+        style = 'coupe',
+        tilt = 0,
+        isNitro = false,
+        headlights = false,
+        brakeLights = false,
+        turnSignal = 0, // -1 sol, 1 sağ
+        shield = false,
+        isTruck = false,
+        isBus = false
+    } = options;
+
+    c.save();
+    c.translate(x, y);
+    c.rotate(tilt);
+
+    // Ön far işıq şüaları (Gecə və Yağış rejimində)
+    if (headlights) {
+        const beamGrad = c.createLinearGradient(0, -h * 0.45, 0, -h * 2.5);
+        beamGrad.addColorStop(0, 'rgba(255, 250, 210, 0.38)');
+        beamGrad.addColorStop(1, 'rgba(255, 250, 210, 0)');
+        c.fillStyle = beamGrad;
+
+        // Sol far şüası
+        c.beginPath();
+        c.moveTo(-w * 0.32, -h * 0.45);
+        c.lineTo(-w * 0.95, -h * 2.5);
+        c.lineTo(-w * 0.05, -h * 2.5);
+        c.closePath();
+        c.fill();
+
+        // Sağ far şüası
+        c.beginPath();
+        c.moveTo(w * 0.32, -h * 0.45);
+        c.lineTo(w * 0.05, -h * 2.5);
+        c.lineTo(w * 0.95, -h * 2.5);
+        c.closePath();
+        c.fill();
+    }
+
+    // Nitro alovu
+    if (isNitro) {
+        const flameLen = h * (0.45 + Math.random() * 0.35);
+        [-w * 0.22, w * 0.22].forEach(ex => {
+            const fGrad = c.createLinearGradient(ex, h * 0.48, ex, h * 0.48 + flameLen);
+            fGrad.addColorStop(0, '#ffffff');
+            fGrad.addColorStop(0.35, '#00e5ff');
+            fGrad.addColorStop(1, 'rgba(0, 119, 255, 0)');
+            c.fillStyle = fGrad;
+            c.beginPath();
+            c.moveTo(ex - w * 0.1, h * 0.48);
+            c.lineTo(ex, h * 0.48 + flameLen);
+            c.lineTo(ex + w * 0.1, h * 0.48);
+            c.closePath();
+            c.fill();
+        });
+    }
+
+    // Maşının yer kölgəsi
+    c.fillStyle = 'rgba(0, 0, 0, 0.42)';
+    roundRect(c, -w * 0.54, -h * 0.46 + 6, w * 1.08, h * 0.96, w * 0.22);
+    c.fill();
+
+    // Təkərlər
+    c.fillStyle = '#090d16';
+    const wheelW = w * 0.14;
+    const wheelH = h * 0.19;
+    c.fillRect(-w * 0.54, -h * 0.34, wheelW, wheelH);
+    c.fillRect(w * 0.40, -h * 0.34, wheelW, wheelH);
+    c.fillRect(-w * 0.54, h * 0.16, wheelW, wheelH);
+    c.fillRect(w * 0.40, h * 0.16, wheelW, wheelH);
+
+    // Əsas gövdə
+    const bodyGrad = c.createLinearGradient(-w / 2, 0, w / 2, 0);
+    bodyGrad.addColorStop(0, shadeColor(color, -22));
+    bodyGrad.addColorStop(0.5, color);
+    bodyGrad.addColorStop(1, shadeColor(color, -25));
+    c.fillStyle = bodyGrad;
+    roundRect(c, -w * 0.48, -h * 0.49, w * 0.96, h * 0.98, isTruck || isBus ? w * 0.12 : w * 0.22);
+    c.fill();
+
+    // Gövdə kənar parıltısı
+    c.strokeStyle = 'rgba(255, 255, 255, 0.25)';
+    c.lineWidth = 1.5;
+    c.stroke();
+
+    if (isTruck) {
+        // Yük maşını qoşqusu
+        c.fillStyle = '#e2e8f0';
+        roundRect(c, -w * 0.45, -h * 0.18, w * 0.90, h * 0.65, 5);
+        c.fill();
+        c.strokeStyle = '#94a3b8';
+        c.lineWidth = 1;
+        c.strokeRect(-w * 0.38, -h * 0.12, w * 0.76, h * 0.53);
+        // Ön şüşə
+        c.fillStyle = '#0f172a';
+        roundRect(c, -w * 0.40, -h * 0.41, w * 0.80, h * 0.16, 4);
+        c.fill();
+    } else if (isBus) {
+        // Avtobus damı və pəncərələri
+        c.fillStyle = 'rgba(255,255,255,0.22)';
+        roundRect(c, -w * 0.40, -h * 0.35, w * 0.80, h * 0.72, 6);
+        c.fill();
+        c.fillStyle = '#0f172a';
+        roundRect(c, -w * 0.42, -h * 0.45, w * 0.84, h * 0.11, 4);
+        c.fill();
+    } else {
+        // Yarış zolağı
+        if (stripe) {
+            c.fillStyle = stripe;
+            c.fillRect(-w * 0.11, -h * 0.48, w * 0.08, h * 0.96);
+            c.fillRect(w * 0.03, -h * 0.48, w * 0.08, h * 0.96);
+        }
+
+        // Ön və arxa şüşələr (kabina)
+        c.fillStyle = '#0f172a';
+        roundRect(c, -w * 0.38, -h * 0.24, w * 0.76, h * 0.50, w * 0.14);
+        c.fill();
+
+        // Dam
+        c.fillStyle = shadeColor(color, 10);
+        roundRect(c, -w * 0.31, -h * 0.08, w * 0.62, h * 0.24, w * 0.10);
+        c.fill();
+
+        // Ön şüşə parıltısı
+        c.fillStyle = 'rgba(255, 255, 255, 0.22)';
+        c.beginPath();
+        c.moveTo(-w * 0.30, -h * 0.21);
+        c.lineTo(w * 0.10, -h * 0.21);
+        c.lineTo(-w * 0.10, -h * 0.10);
+        c.lineTo(-w * 0.32, -h * 0.10);
+        c.closePath();
+        c.fill();
+
+        // Polis sayrışan işıqları
+        if (style === 'police') {
+            const blink = Math.floor(Date.now() / 120) % 2 === 0;
+            c.fillStyle = blink ? '#ff1e56' : '#1e293b';
+            c.fillRect(-w * 0.28, -h * 0.02, w * 0.26, h * 0.06);
+            c.fillStyle = !blink ? '#00e5ff' : '#1e293b';
+            c.fillRect(w * 0.02, -h * 0.02, w * 0.26, h * 0.06);
+        }
+
+        // Arxa spoyler (Superkar və Kupe)
+        if (style === 'supercar' || style === 'coupe') {
+            c.fillStyle = '#090d16';
+            roundRect(c, -w * 0.46, h * 0.41, w * 0.92, h * 0.07, 3);
+            c.fill();
+        }
+    }
+
+    // Ön farlar
+    c.fillStyle = '#fef9c3';
+    c.fillRect(-w * 0.40, -h * 0.49, w * 0.18, h * 0.04);
+    c.fillRect(w * 0.22, -h * 0.49, w * 0.18, h * 0.04);
+
+    // Arxa stop işıqları
+    c.fillStyle = brakeLights ? '#ff0033' : '#991b1b';
+    c.fillRect(-w * 0.40, h * 0.46, w * 0.20, h * 0.04);
+    c.fillRect(w * 0.20, h * 0.46, w * 0.20, h * 0.04);
+
+    if (brakeLights) {
+        c.shadowColor = '#ff0033';
+        c.shadowBlur = 12;
+        c.fillRect(-w * 0.40, h * 0.46, w * 0.20, h * 0.04);
+        c.fillRect(w * 0.20, h * 0.46, w * 0.20, h * 0.04);
+        c.shadowBlur = 0;
+    }
+
+    // Dönmə siqnalı (Trafik maşınları zolaq dəyişəndə)
+    if (turnSignal !== 0 && Math.floor(Date.now() / 160) % 2 === 0) {
+        c.fillStyle = '#fbbf24';
+        const sx = turnSignal < 0 ? -w * 0.46 : w * 0.34;
+        c.fillRect(sx, -h * 0.46, w * 0.12, h * 0.05);
+        c.fillRect(sx, h * 0.42, w * 0.12, h * 0.05);
+    }
+
+    // Qalxan (Shield) effekti
+    if (shield) {
+        const pulse = 1 + Math.sin(Date.now() * 0.01) * 0.05;
+        c.strokeStyle = 'rgba(0, 229, 255, 0.85)';
+        c.lineWidth = 3;
+        c.beginPath();
+        c.ellipse(0, 0, w * 0.72 * pulse, h * 0.62 * pulse, 0, 0, Math.PI * 2);
+        c.stroke();
+
+        c.fillStyle = 'rgba(0, 229, 255, 0.14)';
+        c.fill();
+    }
+
+    c.restore();
+}
+
+function roundRect(c, x, y, width, height, radius) {
+    c.beginPath();
+    c.moveTo(x + radius, y);
+    c.lineTo(x + width - radius, y);
+    c.quadraticCurveTo(x + width, y, x + width, y + radius);
+    c.lineTo(x + width, y + height - radius);
+    c.quadraticCurveTo(x + width, y + height, x + width - radius, y + height);
+    c.lineTo(x + radius, y + height);
+    c.quadraticCurveTo(x, y + height, x, y + height - radius);
+    c.lineTo(x, y + radius);
+    c.quadraticCurveTo(x, y, x + radius, y);
+    c.closePath();
+}
+
+function shadeColor(hex, percent) {
+    const num = parseInt(hex.replace('#', ''), 16);
+    const amt = Math.round(2.55 * percent);
+    const R = Math.max(0, Math.min(255, (num >> 16) + amt));
+    const G = Math.max(0, Math.min(255, ((num >> 8) & 0x00FF) + amt));
+    const B = Math.max(0, Math.min(255, (num & 0x0000FF) + amt));
+    return '#' + (0x1000000 + R * 0x10000 + G * 0x100 + B).toString(16).slice(1);
+}
+
+// ==================== QARAJ VƏ MENYU UI İDARƏSİ ====================
+function updateMenuUI() {
+    const car = CARS[currentCarIndex];
+    const unlocked = saveData.unlockedCars.includes(car.id);
+
+    document.getElementById('menu-highscore').textContent = Math.floor(saveData.highScore).toLocaleString('az-AZ');
+    document.getElementById('menu-coins').textContent = Math.floor(saveData.coins).toLocaleString('az-AZ');
+    document.getElementById('car-count-label').textContent = `${currentCarIndex + 1} / ${CARS.length}`;
+    document.getElementById('car-name').textContent = car.name;
+    document.getElementById('car-tag').textContent = car.tag;
+
+    // Statistik çubuqlar
+    document.getElementById('stat-speed').style.width = `${((car.maxSpeed - 180) / 160) * 100}%`;
+    document.getElementById('stat-handling').style.width = `${(car.handling / 1.15) * 100}%`;
+    document.getElementById('stat-nitro').style.width = `${((car.nitroPower - 1.15) / 0.42) * 100}%`;
+
+    const actionBtn = document.getElementById('main-action-btn');
+    const toast = document.getElementById('menu-toast');
+    toast.textContent = '';
+
+    if (unlocked) {
+        actionBtn.className = 'btn-arcade btn-play';
+        actionBtn.innerHTML = '🏁 YARIŞA BAŞLA';
+    } else {
+        actionBtn.className = 'btn-arcade btn-buy';
+        actionBtn.innerHTML = `🔓 KİLİDİ AÇ — ${car.price} ₼`;
+    }
+
+    // Track düymələri
+    document.querySelectorAll('.track-btn').forEach(btn => {
+        btn.classList.toggle('active', btn.dataset.track === currentTrack);
+    });
+
+    // Qaraj önizləmə kətanında maşını çək
+    previewCtx.clearRect(0, 0, previewCanvas.width, previewCanvas.height);
+    drawCarSprite(previewCtx, 75, 48, 42, 78, {
+        color: car.color,
+        accent: car.accent,
+        stripe: car.stripe,
+        style: car.style,
+        headlights: currentTrack === 'night'
+    });
+}
+
+document.getElementById('prev-car').addEventListener('click', () => {
+    currentCarIndex = (currentCarIndex - 1 + CARS.length) % CARS.length;
+    if (saveData.unlockedCars.includes(CARS[currentCarIndex].id)) {
+        saveData.selectedCar = CARS[currentCarIndex].id;
+        persistSave();
+    }
+    updateMenuUI();
+});
+
+document.getElementById('next-car').addEventListener('click', () => {
+    currentCarIndex = (currentCarIndex + 1) % CARS.length;
+    if (saveData.unlockedCars.includes(CARS[currentCarIndex].id)) {
+        saveData.selectedCar = CARS[currentCarIndex].id;
+        persistSave();
+    }
+    updateMenuUI();
+});
+
+document.querySelectorAll('.track-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+        currentTrack = btn.dataset.track;
+        saveData.selectedTrack = currentTrack;
+        persistSave();
+        updateMenuUI();
+    });
+});
+
+document.getElementById('main-action-btn').addEventListener('click', () => {
+    const car = CARS[currentCarIndex];
+    const unlocked = saveData.unlockedCars.includes(car.id);
+
+    if (!unlocked) {
+        if (saveData.coins >= car.price) {
+            saveData.coins -= car.price;
+            saveData.unlockedCars.push(car.id);
+            saveData.selectedCar = car.id;
+            persistSave();
+            sound.playPowerup();
+            updateMenuUI();
+        } else {
+            const needed = car.price - saveData.coins;
+            document.getElementById('menu-toast').textContent = `Kifayət qədər sikkə yoxdur! Daha ${needed} ₼ lazımdır.`;
+        }
+        return;
+    }
+
+    saveData.selectedCar = car.id;
+    persistSave();
+    startGame();
+});
+
+// ==================== OYUNA BAŞLAMA VƏ SIFIRLAMA ====================
+function startGame() {
+    const car = CARS[currentCarIndex];
+    gameState = 'PLAYING';
+
+    menuOverlay.classList.add('hidden');
+    gameoverOverlay.classList.add('hidden');
+    pauseOverlay.classList.add('hidden');
+    hud.classList.remove('hidden');
+    touchControls.classList.remove('hidden');
+
+    resizeCanvas();
+
+    player.x = W / 2;
+    player.y = H * 0.76;
+    player.vx = 0;
+    player.speed = 380;
+    player.nitro = 100;
+    player.isNitro = false;
+    player.tilt = 0;
+    player.shieldTimer = 0;
+    player.magnetTimer = 0;
+    player.invulnTimer = 1.2;
+
+    traffic = [];
+    collectibles = [];
+    particles = [];
+    skidMarks = [];
+    floatingTexts = [];
+
+    score = 0;
+    distanceMeters = 0;
+    runCoins = 0;
+    nearMissCount = 0;
+    comboCount = 0;
+    comboTimer = 0;
+    spawnTimer = 0.4;
+    itemSpawnTimer = 1.0;
+
+    document.getElementById('hud-best').textContent = Math.floor(saveData.highScore).toLocaleString('az-AZ');
+    sound.startEngine();
+    lastFrameTime = performance.now();
+}
+
+function pauseGame() {
+    if (gameState !== 'PLAYING') return;
+    gameState = 'PAUSED';
+    sound.stopEngine();
+    pauseOverlay.classList.remove('hidden');
+}
+
+function resumeGame() {
+    if (gameState !== 'PAUSED') return;
+    gameState = 'PLAYING';
+    pauseOverlay.classList.add('hidden');
+    sound.startEngine();
+    lastFrameTime = performance.now();
+}
+
+function returnToGarage() {
+    gameState = 'MENU';
+    sound.stopEngine();
+    pauseOverlay.classList.add('hidden');
+    gameoverOverlay.classList.add('hidden');
+    hud.classList.add('hidden');
+    touchControls.classList.add('hidden');
+    menuOverlay.classList.remove('hidden');
+    updateMenuUI();
+}
+
+function triggerGameOver() {
+    gameState = 'GAMEOVER';
+    sound.stopEngine();
+    sound.playCrash();
+    triggerShake(0.45, 16);
+
+    // Partlayış hissəcikləri
+    spawnExplosion(player.x, player.y);
+
+    const finalScore = Math.floor(score);
+    let isNewRecord = false;
+    if (finalScore > saveData.highScore) {
+        saveData.highScore = finalScore;
+        isNewRecord = true;
+    }
+    saveData.coins += runCoins;
+    persistSave();
+
+    setTimeout(() => {
+        if (gameState !== 'GAMEOVER') return;
+        hud.classList.add('hidden');
+        touchControls.classList.add('hidden');
+        gameoverOverlay.classList.remove('hidden');
+
+        document.getElementById('new-record-banner').style.display = isNewRecord ? 'block' : 'none';
+        document.getElementById('go-score').textContent = finalScore.toLocaleString('az-AZ');
+        document.getElementById('go-best').textContent = Math.floor(saveData.highScore).toLocaleString('az-AZ');
+        document.getElementById('go-distance').textContent = `${(distanceMeters / 1000).toFixed(2)} km`;
+        document.getElementById('go-nearmiss').textContent = nearMissCount;
+        document.getElementById('go-coins').textContent = runCoins;
+    }, 650);
+}
+
+// Düymə dinləyiciləri
+document.getElementById('btn-pause').addEventListener('click', pauseGame);
+document.getElementById('btn-resume').addEventListener('click', resumeGame);
+document.getElementById('btn-pause-garage').addEventListener('click', returnToGarage);
+document.getElementById('btn-restart').addEventListener('click', startGame);
+document.getElementById('btn-garage').addEventListener('click', returnToGarage);
+
+function syncSoundIcons() {
+    const icon = sound.muted ? '🔇' : '🔊';
+    document.getElementById('btn-sound').textContent = icon;
+    document.getElementById('menu-sound-btn').textContent = icon;
+}
+
+document.getElementById('btn-sound').addEventListener('click', () => {
+    sound.toggleMute();
+    syncSoundIcons();
+});
+document.getElementById('menu-sound-btn').addEventListener('click', () => {
+    sound.toggleMute();
+    syncSoundIcons();
+});
+
+// ==================== KLAVİATURA VƏ TOXUNMA İDARƏETMƏSİ ====================
+window.addEventListener('keydown', (e) => {
+    if (['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown', 'Space'].includes(e.code)) {
+        e.preventDefault();
+    }
+    if (e.code === 'ArrowLeft' || e.code === 'KeyA') input.left = true;
+    if (e.code === 'ArrowRight' || e.code === 'KeyD') input.right = true;
+    if (e.code === 'ArrowUp' || e.code === 'KeyW') input.up = true;
+    if (e.code === 'ArrowDown' || e.code === 'KeyS') input.down = true;
+    if (e.code === 'Space' || e.code === 'ShiftLeft' || e.code === 'ShiftRight') input.nitro = true;
+    if (e.code === 'Escape' || e.code === 'KeyP') {
+        if (gameState === 'PLAYING') pauseGame();
+        else if (gameState === 'PAUSED') resumeGame();
+    }
+});
+
+window.addEventListener('keyup', (e) => {
+    if (e.code === 'ArrowLeft' || e.code === 'KeyA') input.left = false;
+    if (e.code === 'ArrowRight' || e.code === 'KeyD') input.right = false;
+    if (e.code === 'ArrowUp' || e.code === 'KeyW') input.up = false;
+    if (e.code === 'ArrowDown' || e.code === 'KeyS') input.down = false;
+    if (e.code === 'Space' || e.code === 'ShiftLeft' || e.code === 'ShiftRight') input.nitro = false;
+});
+
+function bindTouchButton(id, key) {
+    const el = document.getElementById(id);
+    const press = (e) => {
+        e.preventDefault();
+        input[key] = true;
+        el.classList.add('pressed');
+    };
+    const release = (e) => {
+        e.preventDefault();
+        input[key] = false;
+        el.classList.remove('pressed');
+    };
+    el.addEventListener('touchstart', press, { passive: false });
+    el.addEventListener('touchend', release, { passive: false });
+    el.addEventListener('touchcancel', release, { passive: false });
+    el.addEventListener('mousedown', press);
+    el.addEventListener('mouseup', release);
+    el.addEventListener('mouseleave', release);
+}
+
+bindTouchButton('tc-left', 'left');
+bindTouchButton('tc-right', 'right');
+bindTouchButton('tc-gas', 'up');
+bindTouchButton('tc-brake', 'down');
+bindTouchButton('tc-nitro', 'nitro');
+
+// ==================== TRAFİK VƏ BONUS YARADILMASI ====================
+const TRAFFIC_TYPES = [
+    { color: '#e2e8f0', stripe: null, wScale: 0.94, hScale: 0.94, speedMin: 180, speedMax: 250, isTruck: false, isBus: false },
+    { color: '#3b82f6', stripe: '#93c5fd', wScale: 0.95, hScale: 0.96, speedMin: 210, speedMax: 280, isTruck: false, isBus: false },
+    { color: '#eab308', stripe: '#1e293b', wScale: 0.94, hScale: 0.95, speedMin: 200, speedMax: 270, isTruck: false, isBus: false },
+    { color: '#10b981', stripe: null, wScale: 0.95, hScale: 0.95, speedMin: 190, speedMax: 260, isTruck: false, isBus: false },
+    { color: '#ef4444', stripe: '#ffffff', wScale: 0.96, hScale: 0.98, speedMin: 240, speedMax: 310, isTruck: false, isBus: false },
+    { color: '#475569', stripe: null, wScale: 1.12, hScale: 1.65, speedMin: 145, speedMax: 190, isTruck: true, isBus: false },
+    { color: '#f97316', stripe: '#ffffff', wScale: 1.14, hScale: 1.75, speedMin: 155, speedMax: 200, isTruck: false, isBus: true }
+];
+
+function spawnTrafficCar() {
+    const difficulty = Math.min(1, distanceMeters / 5000);
+    const lane = Math.floor(Math.random() * LANE_COUNT);
+    const laneCenterX = roadX + laneW * (lane + 0.5);
+
+    // Eyni zolaqda çox yaxın maşın varsa yaratma
+    for (const t of traffic) {
+        if (Math.abs(t.x - laneCenterX) < laneW * 0.6 && t.y < 140) {
+            return;
+        }
+    }
+
+    // Bir zolağın mütləq keçilə bilən qalmasını təmin et
+    const upperCars = traffic.filter(t => t.y < 180);
+    if (upperCars.length >= LANE_COUNT - 1) return;
+
+    const template = TRAFFIC_TYPES[Math.floor(Math.random() * TRAFFIC_TYPES.length)];
+    const w = player.w * template.wScale;
+    const h = player.h * template.hScale;
+    const baseSpd = template.speedMin + Math.random() * (template.speedMax - template.speedMin) + difficulty * 65;
+
+    traffic.push({
+        x: laneCenterX,
+        targetX: laneCenterX,
+        lane,
+        y: -h - 20,
+        w,
+        h,
+        speed: baseSpd,
+        color: template.color,
+        stripe: template.stripe,
+        isTruck: template.isTruck,
+        isBus: template.isBus,
+        nearMissed: false,
+        canChangeLane: !template.isTruck && !template.isBus && Math.random() < (0.22 + difficulty * 0.25),
+        laneChangeTimer: 0.8 + Math.random() * 1.4,
+        turnSignal: 0
+    });
+}
+
+function spawnCollectible() {
+    const lane = Math.floor(Math.random() * LANE_COUNT);
+    const x = roadX + laneW * (lane + 0.5);
+    const y = -40;
+
+    // Trafik maşınının üstünə düşməsin
+    for (const t of traffic) {
+        if (Math.abs(t.x - x) < laneW * 0.6 && Math.abs(t.y - y) < t.h + 50) {
+            return;
+        }
+    }
+
+    const r = Math.random();
+    let type = 'coin';
+    if (r < 0.64) type = 'coin';
+    else if (r < 0.80) type = 'nitro';
+    else if (r < 0.91) type = 'magnet';
+    else type = 'shield';
+
+    // Sikkə sırası yaratmaq (3-4 sikkə ard-arda)
+    if (type === 'coin' && Math.random() < 0.45) {
+        const count = 3 + Math.floor(Math.random() * 2);
+        for (let i = 0; i < count; i++) {
+            collectibles.push({
+                x,
+                y: y - i * 48,
+                r: 14,
+                type: 'coin',
+                phase: i * 0.5
+            });
+        }
+    } else {
+        collectibles.push({
+            x,
+            y,
+            r: 16,
+            type,
+            phase: 0
+        });
+    }
+}
+
+// ==================== EFFEKTLƏR VƏ HİSSƏCİKLƏR ====================
+function triggerShake(duration, intensity) {
+    shakeTime = Math.max(shakeTime, duration);
+    shakeIntensity = Math.max(shakeIntensity, intensity);
+}
+
+function addFloatingText(text, x, y, color = '#ffd700', size = 18) {
+    floatingTexts.push({
+        text,
+        x,
+        y,
+        vy: -75,
+        alpha: 1,
+        color,
+        size
+    });
+}
+
+function spawnExplosion(x, y) {
+    const colors = ['#ff4500', '#ff9900', '#ffd700', '#ffffff', '#ef4444'];
+    for (let i = 0; i < 45; i++) {
+        const angle = Math.random() * Math.PI * 2;
+        const spd = 80 + Math.random() * 340;
+        particles.push({
+            x,
+            y,
+            vx: Math.cos(angle) * spd,
+            vy: Math.sin(angle) * spd,
+            size: 4 + Math.random() * 7,
+            alpha: 1,
+            decay: 1.2 + Math.random() * 1.1,
+            color: colors[Math.floor(Math.random() * colors.length)]
+        });
+    }
+}
+
+function spawnSparks(x, y, color = '#fbbf24') {
+    for (let i = 0; i < 14; i++) {
+        const angle = Math.random() * Math.PI * 2;
+        const spd = 60 + Math.random() * 190;
+        particles.push({
+            x,
+            y,
+            vx: Math.cos(angle) * spd,
+            vy: Math.sin(angle) * spd,
+            size: 2.5 + Math.random() * 3.5,
+            alpha: 1,
+            decay: 2.4,
+            color
+        });
+    }
+}
+
+// ==================== ƏSAS OYUN DÖVRÜ (UPDATE) ====================
+function update(dt) {
+    if (gameState !== 'PLAYING') return;
+
+    const car = CARS[currentCarIndex];
+    const difficulty = Math.min(1, distanceMeters / 5000);
+
+    // Nitro məntiqi
+    if (input.nitro && player.nitro > 4) {
+        if (!player.isNitro && nitroSoundCooldown <= 0) {
+            sound.playNitroBurst();
+            nitroSoundCooldown = 0.6;
+        }
+        player.isNitro = true;
+        player.nitro = Math.max(0, player.nitro - car.nitroDrain * dt);
+    } else {
+        player.isNitro = false;
+        player.nitro = Math.min(100, player.nitro + 8.5 * dt);
+    }
+    if (nitroSoundCooldown > 0) nitroSoundCooldown -= dt;
+
+    // Sürət hesablama
+    const baseCruise = 360 + difficulty * 90;
+    const maxWorldSpeed = (car.maxSpeed * 2.55) * (player.isNitro ? car.nitroPower : 1);
+    const minWorldSpeed = 230;
+
+    let targetSpeed = baseCruise;
+    if (player.isNitro) targetSpeed = maxWorldSpeed;
+    else if (input.up) targetSpeed = car.maxSpeed * 2.45;
+    else if (input.down) targetSpeed = minWorldSpeed;
+
+    player.speed += (targetSpeed - player.speed) * Math.min(1, dt * 4.5);
+    player.displayKmh = Math.round(player.speed / 2.55);
+
+    // Mühərrik səsini yenilə
+    sound.updateEngine((player.speed - 200) / 650, player.isNitro);
+
+    // Sükan idarəetməsi (Sola / Sağa)
+    const steerAccel = 2200 * car.handling;
+    const maxSteerVx = 430 * car.handling;
+
+    if (input.left) {
+        player.vx -= steerAccel * dt;
+    } else if (input.right) {
+        player.vx += steerAccel * dt;
+    } else {
+        player.vx *= Math.pow(0.0008, dt);
+    }
+    player.vx = Math.max(-maxSteerVx, Math.min(maxSteerVx, player.vx));
+    player.x += player.vx * dt;
+
+    // Kəskin dönüşdə təkər izi
+    if (Math.abs(player.vx) > maxSteerVx * 0.68 && Math.random() < 0.65) {
+        skidMarks.push({
+            x1: player.x - player.w * 0.34,
+            x2: player.x + player.w * 0.34,
+            y: player.y + player.h * 0.38,
+            alpha: 0.35
+        });
+    }
+
+    // Yol kənarına dəymə
+    const minX = roadX + player.w * 0.54;
+    const maxX = roadX + roadW - player.w * 0.54;
+    if (player.x < minX) {
+        player.x = minX;
+        player.vx = 0;
+        player.speed *= 0.985;
+        if (Math.random() < 0.3) spawnSparks(player.x - player.w * 0.45, player.y, '#ff9900');
+    } else if (player.x > maxX) {
+        player.x = maxX;
+        player.vx = 0;
+        player.speed *= 0.985;
+        if (Math.random() < 0.3) spawnSparks(player.x + player.w * 0.45, player.y, '#ff9900');
+    }
+
+    // Maşının dönüş əyilmə bucağı
+    const targetTilt = (player.vx / maxSteerVx) * 0.14;
+    player.tilt += (targetTilt - player.tilt) * Math.min(1, dt * 14);
+
+    // Power-up vaxtları
+    if (player.shieldTimer > 0) player.shieldTimer = Math.max(0, player.shieldTimer - dt);
+    if (player.magnetTimer > 0) player.magnetTimer = Math.max(0, player.magnetTimer - dt);
+    if (player.invulnTimer > 0) player.invulnTimer = Math.max(0, player.invulnTimer - dt);
+
+    // Kombo vaxtı
+    if (comboTimer > 0) {
+        comboTimer -= dt;
+        if (comboTimer <= 0) comboCount = 0;
+    }
+
+    // Məsafə və xal artımı
+    const deltaDist = (player.speed * dt) / 14;
+    distanceMeters += deltaDist;
+    score += deltaDist * (player.isNitro ? 2.2 : 1.2);
+    roadScroll = (roadScroll + player.speed * dt) % 10000;
+
+    // Ətraf mühit obyektləri (ağaclar, işıq dirəkləri)
+    for (const s of scenery) {
+        s.y += player.speed * dt;
+        if (s.y > H + 90) {
+            s.y = -90;
+            s.leftType = Math.random() > 0.35 ? 'tree' : 'lamp';
+            s.rightType = Math.random() > 0.35 ? 'tree' : 'lamp';
+        }
+    }
+
+    // Yağış damcıları
+    if (currentTrack === 'rain') {
+        for (const r of rainDrops) {
+            r.y += (r.speed + player.speed * 0.5) * dt;
+            r.x -= 95 * dt;
+            if (r.y > H) { r.y = -20; r.x = Math.random() * (W + 100); }
+            if (r.x < 0) r.x += W;
+        }
+    }
+
+    // Trafik yaratma taymeri
+    spawnTimer -= dt;
+    if (spawnTimer <= 0) {
+        spawnTrafficCar();
+        const minInterval = Math.max(0.42, 1.08 - difficulty * 0.55);
+        spawnTimer = minInterval + Math.random() * 0.45;
+    }
+
+    // Bonus/sikkə yaratma taymeri
+    itemSpawnTimer -= dt;
+    if (itemSpawnTimer <= 0) {
+        spawnCollectible();
+        itemSpawnTimer = 1.15 + Math.random() * 0.95;
+    }
+
+    // Trafik maşınlarının yenilənməsi və toqquşma yoxlanışı
+    for (let i = traffic.length - 1; i >= 0; i--) {
+        const t = traffic[i];
+        const relSpeed = player.speed - t.speed;
+        t.y += relSpeed * dt;
+
+        // Zolaq dəyişmə AI
+        if (t.canChangeLane && t.y > 40 && t.y < player.y - 160) {
+            t.laneChangeTimer -= dt;
+            if (t.laneChangeTimer <= 0 && t.turnSignal === 0) {
+                const dir = Math.random() < 0.5 ? -1 : 1;
+                const newLane = t.lane + dir;
+                if (newLane >= 0 && newLane < LANE_COUNT) {
+                    const candidateX = roadX + laneW * (newLane + 0.5);
+                    // Həmin zolaq boşdursa siqnal ver
+                    const blocked = traffic.some(other =>
+                        other !== t && Math.abs(other.targetX - candidateX) < laneW * 0.5 && Math.abs(other.y - t.y) < 180
+                    );
+                    if (!blocked) {
+                        t.turnSignal = dir;
+                        t.signalDelay = 0.45;
+                        t.pendingLane = newLane;
+                        t.pendingX = candidateX;
+                    }
+                }
+                t.canChangeLane = false;
+            }
+        }
+
+        if (t.turnSignal !== 0) {
+            if (t.signalDelay > 0) {
+                t.signalDelay -= dt;
+            } else {
+                t.lane = t.pendingLane;
+                t.targetX = t.pendingX;
+                t.x += (t.targetX - t.x) * Math.min(1, dt * 5.5);
+                if (Math.abs(t.targetX - t.x) < 2) {
+                    t.x = t.targetX;
+                    t.turnSignal = 0;
+                }
+            }
+        }
+
+        // Yaxın keçid (Near-Miss) yoxlanışı
+        if (!t.nearMissed && t.y > player.y + player.h * 0.35) {
+            const dx = Math.abs(player.x - t.x);
+            const safeDist = (player.w + t.w) * 0.5;
+            if (dx < safeDist + 46 && player.displayKmh >= 120) {
+                t.nearMissed = true;
+                nearMissCount++;
+                comboCount++;
+                comboTimer = 3.2;
+
+                const bonusPoints = 100 * comboCount;
+                const bonusCoins = comboCount >= 3 ? 2 : 1;
+                score += bonusPoints;
+                runCoins += bonusCoins;
+                player.nitro = Math.min(100, player.nitro + 12);
+
+                sound.playNearMiss(comboCount);
+                triggerShake(0.12, 3.5);
+                const label = comboCount > 1
+                    ? `+${bonusPoints} YAXIN KEÇİD! (x${comboCount})`
+                    : `+${bonusPoints} YAXIN KEÇİD!`;
+                addFloatingText(label, player.x, player.y - player.h * 0.65, '#4ade80', 16);
+            }
+        }
+
+        // Toqquşma (Hitbox biraz güzəştli - arcade hissi üçün)
+        const hitW = (player.w + t.w) * 0.41;
+        const hitH = (player.h + t.h) * 0.43;
+        if (Math.abs(player.x - t.x) < hitW && Math.abs(player.y - t.y) < hitH) {
+            if (player.shieldTimer > 0) {
+                // Qalxan trafik maşınını dağıdır!
+                player.shieldTimer = 0;
+                sound.playShieldBreak();
+                triggerShake(0.28, 10);
+                spawnSparks(t.x, t.y, '#00e5ff');
+                addFloatingText('QALXAN QORUDU!', player.x, player.y - 50, '#00e5ff', 17);
+                traffic.splice(i, 1);
+                continue;
+            } else if (player.invulnTimer <= 0) {
+                triggerGameOver();
+                return;
+            }
+        }
+
+        // Ekrandan çıxanları sil
+        if (t.y > H + t.h + 100 || t.y < -t.h - 260) {
+            traffic.splice(i, 1);
+        }
+    }
+
+    // Sikkə və Power-up yenilənməsi
+    for (let i = collectibles.length - 1; i >= 0; i--) {
+        const item = collectibles[i];
+        item.y += player.speed * dt;
+        item.phase += dt * 6;
+
+        // Maqnit aktivdirsə sikkələri oyunçuya çək
+        if (item.type === 'coin' && player.magnetTimer > 0) {
+            const dx = player.x - item.x;
+            const dy = player.y - item.y;
+            const dist = Math.hypot(dx, dy);
+            if (dist < 280 && dist > 1) {
+                item.x += (dx / dist) * 680 * dt;
+                item.y += (dy / dist) * 680 * dt;
+            }
+        }
+
+        // Toplama yoxlanışı
+        const distToPlayer = Math.hypot(player.x - item.x, player.y - item.y);
+        if (distToPlayer < player.w * 0.65 + item.r) {
+            if (item.type === 'coin') {
+                runCoins += 1;
+                score += 25;
+                sound.playCoin();
+                spawnSparks(item.x, item.y, '#ffd700');
+                addFloatingText('+1 ₼', item.x, item.y - 16, '#ffd700', 15);
+            } else if (item.type === 'nitro') {
+                player.nitro = Math.min(100, player.nitro + 45);
+                score += 75;
+                sound.playPowerup();
+                spawnSparks(item.x, item.y, '#00e5ff');
+                addFloatingText('+NİTRO!', item.x, item.y - 18, '#00e5ff', 16);
+            } else if (item.type === 'magnet') {
+                player.magnetTimer = 9.0;
+                score += 75;
+                sound.playPowerup();
+                spawnSparks(item.x, item.y, '#f43f5e');
+                addFloatingText('MAQNİT AKTİV!', item.x, item.y - 18, '#fb7185', 16);
+            } else if (item.type === 'shield') {
+                player.shieldTimer = 10.0;
+                score += 75;
+                sound.playPowerup();
+                spawnSparks(item.x, item.y, '#38bdf8');
+                addFloatingText('QALXAN AKTİV!', item.x, item.y - 18, '#38bdf8', 16);
+            }
+            collectibles.splice(i, 1);
+            continue;
+        }
+
+        if (item.y > H + 60) {
+            collectibles.splice(i, 1);
+        }
+    }
+
+    // Təkər izləri, hissəciklər və üzən yazılar
+    for (let i = skidMarks.length - 1; i >= 0; i--) {
+        skidMarks[i].y += player.speed * dt;
+        skidMarks[i].alpha -= dt * 0.45;
+        if (skidMarks[i].alpha <= 0 || skidMarks[i].y > H + 30) skidMarks.splice(i, 1);
+    }
+
+    for (let i = particles.length - 1; i >= 0; i--) {
+        const p = particles[i];
+        p.x += p.vx * dt;
+        p.y += p.vy * dt;
+        p.alpha -= p.decay * dt;
+        if (p.alpha <= 0) particles.splice(i, 1);
+    }
+
+    for (let i = floatingTexts.length - 1; i >= 0; i--) {
+        const ft = floatingTexts[i];
+        ft.y += ft.vy * dt;
+        ft.alpha -= dt * 0.95;
+        if (ft.alpha <= 0) floatingTexts.splice(i, 1);
+    }
+
+    if (shakeTime > 0) shakeTime = Math.max(0, shakeTime - dt);
+
+    // HUD yeniləməsi
+    updateHUD();
+}
+
+function updateHUD() {
+    const currentScore = Math.floor(score);
+    document.getElementById('hud-score').textContent = currentScore.toLocaleString('az-AZ');
+    if (currentScore > saveData.highScore) {
+        document.getElementById('hud-best').textContent = currentScore.toLocaleString('az-AZ');
+    }
+    document.getElementById('hud-speed').textContent = player.displayKmh;
+    document.getElementById('hud-coins').textContent = runCoins;
+
+    const nitroPct = Math.round(player.nitro);
+    document.getElementById('nitro-pct').textContent = `${nitroPct}%`;
+    document.getElementById('nitro-fill').style.width = `${nitroPct}%`;
+
+    // Aktiv power-up nişanları
+    const badgesEl = document.getElementById('powerup-badges');
+    let html = '';
+    if (player.shieldTimer > 0) {
+        html += `<div class="pu-badge" style="border-color:#38bdf8; color:#7dd3fc;">🛡️ Qalxan: ${player.shieldTimer.toFixed(1)}s</div>`;
+    }
+    if (player.magnetTimer > 0) {
+        html += `<div class="pu-badge" style="border-color:#f43f5e; color:#fda4af;">🧲 Maqnit: ${player.magnetTimer.toFixed(1)}s</div>`;
+    }
+    if (comboCount > 1 && comboTimer > 0) {
+        html += `<div class="pu-badge" style="border-color:#4ade80; color:#86efac;">🔥 Kombo: x${comboCount}</div>`;
+    }
+    badgesEl.innerHTML = html;
+}
+
+// ==================== ÇƏKİLİŞ (RENDER) ====================
+function render() {
+    const theme = TRACKS[currentTrack];
+    ctx.save();
+
+    // Kamera silkələnməsi
+    if (shakeTime > 0) {
+        const sx = (Math.random() * 2 - 1) * shakeIntensity;
+        const sy = (Math.random() * 2 - 1) * shakeIntensity;
+        ctx.translate(sx, sy);
+    }
+
+    // 1. Kənar torpaq / ot örtüyü
+    ctx.fillStyle = theme.grass;
+    ctx.fillRect(0, 0, W, H);
+
+    // Zolaqlı hərəkət hissi üçün yan zolaqlar
+    const stripH = 90;
+    const offset = roadScroll % (stripH * 2);
+    ctx.fillStyle = theme.grassAlt;
+    for (let y = -stripH * 2 + offset; y < H + stripH; y += stripH * 2) {
+        ctx.fillRect(0, y, roadX, stripH);
+        ctx.fillRect(roadX + roadW, y, W - (roadX + roadW), stripH);
+    }
+
+    // 2. Asfalt yol
+    ctx.fillStyle = theme.asphalt;
+    ctx.fillRect(roadX, 0, roadW, H);
+
+    // Yağışlı yolda yaş asfalt parıltısı
+    if (currentTrack === 'rain') {
+        const wetGrad = ctx.createLinearGradient(roadX, 0, roadX + roadW, 0);
+        wetGrad.addColorStop(0, 'rgba(255,255,255,0.02)');
+        wetGrad.addColorStop(0.5, 'rgba(148, 163, 184, 0.08)');
+        wetGrad.addColorStop(1, 'rgba(255,255,255,0.02)');
+        ctx.fillStyle = wetGrad;
+        ctx.fillRect(roadX, 0, roadW, H);
+    }
+
+    // 3. Yol kənarı təhlükəsizlik bordürləri (qırmızı-ağ və ya neon)
+    const curbH = 44;
+    const curbOffset = roadScroll % (curbH * 2);
+    for (let y = -curbH * 2 + curbOffset; y < H + curbH; y += curbH * 2) {
+        ctx.fillStyle = currentTrack === 'night' ? '#00e5ff' : '#ef4444';
+        ctx.fillRect(roadX - 10, y, 10, curbH);
+        ctx.fillRect(roadX + roadW, y, 10, curbH);
+
+        ctx.fillStyle = currentTrack === 'night' ? '#1e293b' : '#f8fafc';
+        ctx.fillRect(roadX - 10, y + curbH, 10, curbH);
+        ctx.fillRect(roadX + roadW, y + curbH, 10, curbH);
+    }
+
+    // 4. Zolaq ayırıcı kəsik xətlər
+    ctx.fillStyle = theme.laneLine;
+    const dashH = 46;
+    const dashGap = 44;
+    const dashPeriod = dashH + dashGap;
+    const dashOffset = roadScroll % dashPeriod;
+
+    for (let l = 1; l < LANE_COUNT; l++) {
+        const lx = roadX + laneW * l - 2.5;
+        for (let y = -dashPeriod + dashOffset; y < H + dashPeriod; y += dashPeriod) {
+            ctx.fillRect(lx, y, 5, dashH);
+        }
+    }
+
+    // 5. Təkər sürüşmə izləri
+    for (const s of skidMarks) {
+        ctx.fillStyle = `rgba(10, 14, 22, ${s.alpha})`;
+        ctx.fillRect(s.x1 - 3, s.y, 6, 12);
+        ctx.fillRect(s.x2 - 3, s.y, 6, 12);
+    }
+
+    // 6. Yol kənarı ağaclar və işıq dirəkləri
+    for (const s of scenery) {
+        if (roadX > 36) {
+            drawSceneryItem(roadX - 38, s.y, s.leftType, s.scale, currentTrack === 'night');
+        }
+        if (W - (roadX + roadW) > 36) {
+            drawSceneryItem(roadX + roadW + 38, s.y, s.rightType, s.scale, currentTrack === 'night');
+        }
+    }
+
+    // 7. Sikkələr və Bonuslar
+    for (const item of collectibles) {
+        drawCollectible(item);
+    }
+
+    // 8. Trafik maşınları
+    for (const t of traffic) {
+        drawCarSprite(ctx, t.x, t.y, t.w, t.h, {
+            color: t.color,
+            stripe: t.stripe,
+            isTruck: t.isTruck,
+            isBus: t.isBus,
+            headlights: theme.headlights,
+            turnSignal: t.turnSignal
+        });
+    }
+
+    // 9. Oyunçu maşını
+    if (gameState !== 'GAMEOVER' || particles.length > 15) {
+        const car = CARS[currentCarIndex];
+        const blinkSkip = player.invulnTimer > 0 && Math.floor(Date.now() / 80) % 2 === 0;
+        if (!blinkSkip) {
+            drawCarSprite(ctx, player.x, player.y, player.w, player.h, {
+                color: car.color,
+                accent: car.accent,
+                stripe: car.stripe,
+                style: car.style,
+                tilt: player.tilt,
+                isNitro: player.isNitro,
+                headlights: theme.headlights,
+                brakeLights: input.down,
+                shield: player.shieldTimer > 0
+            });
+        }
+    }
+
+    // 10. Hissəciklər
+    for (const p of particles) {
+        ctx.globalAlpha = Math.max(0, p.alpha);
+        ctx.fillStyle = p.color;
+        ctx.beginPath();
+        ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
+        ctx.fill();
+    }
+    ctx.globalAlpha = 1;
+
+    // 11. Nitro sürət xətləri (Speed Lines)
+    if (player.isNitro && gameState === 'PLAYING') {
+        ctx.strokeStyle = 'rgba(0, 229, 255, 0.35)';
+        ctx.lineWidth = 2;
+        for (let i = 0; i < 14; i++) {
+            const lx = Math.random() < 0.5 ? Math.random() * roadX : roadX + roadW + Math.random() * (W - roadX - roadW);
+            const ly = Math.random() * H;
+            ctx.beginPath();
+            ctx.moveTo(lx, ly);
+            ctx.lineTo(lx, ly + 70 + Math.random() * 80);
+            ctx.stroke();
+        }
+    }
+
+    // 12. Yağış effekti
+    if (currentTrack === 'rain') {
+        ctx.strokeStyle = 'rgba(186, 230, 253, 0.38)';
+        ctx.lineWidth = 1.4;
+        ctx.beginPath();
+        for (const r of rainDrops) {
+            ctx.moveTo(r.x, r.y);
+            ctx.lineTo(r.x - 4, r.y + r.len);
+        }
+        ctx.stroke();
+    }
+
+    // 13. Üzən kombo/bonus yazıları
+    for (const ft of floatingTexts) {
+        ctx.save();
+        ctx.globalAlpha = Math.max(0, ft.alpha);
+        ctx.font = `800 ${ft.size}px "Chakra Petch", sans-serif`;
+        ctx.textAlign = 'center';
+        ctx.fillStyle = '#090d16';
+        ctx.fillText(ft.text, ft.x + 2, ft.y + 2);
+        ctx.fillStyle = ft.color;
+        ctx.fillText(ft.text, ft.x, ft.y);
+        ctx.restore();
+    }
+
+    ctx.restore();
+}
+
+function drawSceneryItem(x, y, type, scale, isNight) {
+    ctx.save();
+    ctx.translate(x, y);
+    ctx.scale(scale, scale);
+
+    if (type === 'tree') {
+        ctx.fillStyle = 'rgba(0,0,0,0.28)';
+        ctx.beginPath();
+        ctx.arc(4, 6, 22, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.fillStyle = isNight ? '#064e3b' : '#15803d';
+        ctx.beginPath();
+        ctx.arc(0, 0, 22, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.fillStyle = isNight ? '#047857' : '#22c55e';
+        ctx.beginPath();
+        ctx.arc(-4, -4, 14, 0, Math.PI * 2);
+        ctx.fill();
+    } else {
+        // Küçə fənəri
+        ctx.fillStyle = '#475569';
+        ctx.beginPath();
+        ctx.arc(0, 0, 5, 0, Math.PI * 2);
+        ctx.fill();
+
+        if (isNight) {
+            const glow = ctx.createRadialGradient(0, 0, 2, 0, 0, 38);
+            glow.addColorStop(0, 'rgba(254, 240, 138, 0.55)');
+            glow.addColorStop(1, 'rgba(254, 240, 138, 0)');
+            ctx.fillStyle = glow;
+            ctx.beginPath();
+            ctx.arc(0, 0, 38, 0, Math.PI * 2);
+            ctx.fill();
+        }
+    }
+
+    ctx.restore();
+}
+
+function drawCollectible(item) {
+    ctx.save();
+    ctx.translate(item.x, item.y);
+
+    if (item.type === 'coin') {
+        const squeeze = Math.max(0.35, Math.abs(Math.cos(item.phase)));
+        ctx.scale(squeeze, 1);
+
+        ctx.fillStyle = '#ffd700';
+        ctx.beginPath();
+        ctx.arc(0, 0, item.r, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.strokeStyle = '#fef08a';
+        ctx.lineWidth = 2.5;
+        ctx.stroke();
+
+        ctx.fillStyle = '#92400e';
+        ctx.font = 'bold 14px Inter, sans-serif';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText('₼', 0, 1);
+    } else {
+        const pulse = 1 + Math.sin(item.phase) * 0.1;
+        ctx.scale(pulse, pulse);
+
+        let bg = '#00e5ff';
+        let icon = '⚡';
+        if (item.type === 'magnet') { bg = '#f43f5e'; icon = '🧲'; }
+        else if (item.type === 'shield') { bg = '#38bdf8'; icon = '🛡️'; }
+
+        ctx.fillStyle = bg;
+        ctx.beginPath();
+        ctx.arc(0, 0, item.r + 2, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.strokeStyle = '#ffffff';
+        ctx.lineWidth = 2;
+        ctx.stroke();
+
+        ctx.font = '16px Inter, sans-serif';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText(icon, 0, 1);
+    }
+
+    ctx.restore();
+}
+
+// ==================== ƏSAS ANİMASİYA DÖVRÜ ====================
+function gameLoop(timestamp) {
+    if (!lastFrameTime) lastFrameTime = timestamp;
+    const dt = Math.min(0.05, (timestamp - lastFrameTime) / 1000);
+    lastFrameTime = timestamp;
+
+    if (gameState === 'MENU') {
+        // Arxa fonda canlı yol animasiyası
+        roadScroll = (roadScroll + 260 * dt) % 10000;
+        for (const s of scenery) {
+            s.y += 260 * dt;
+            if (s.y > H + 90) s.y = -90;
+        }
+        if (currentTrack === 'rain') {
+            for (const r of rainDrops) {
+                r.y += r.speed * dt;
+                if (r.y > H) r.y = -20;
+            }
+        }
+    } else if (gameState === 'PLAYING') {
+        update(dt);
+    } else if (gameState === 'GAMEOVER') {
+        for (let i = particles.length - 1; i >= 0; i--) {
+            const p = particles[i];
+            p.x += p.vx * dt;
+            p.y += p.vy * dt;
+            p.alpha -= p.decay * dt;
+            if (p.alpha <= 0) particles.splice(i, 1);
+        }
+        if (shakeTime > 0) shakeTime = Math.max(0, shakeTime - dt);
+    }
+
+    render();
+    requestAnimationFrame(gameLoop);
+}
+
+// Başlanğıc işə salma
+window.onload = function () {
+    resizeCanvas();
+    updateMenuUI();
+    syncSoundIcons();
+    requestAnimationFrame(gameLoop);
+};
+</script>
+</body>
+</html>
